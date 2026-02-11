@@ -1,3 +1,15 @@
+<%-
+  extend AccountCache
+
+  def get_available_accounts()
+    # dynamic_accounts is a nested array looking like
+    # [ ["alice","alice",{}], ["bob","bob",{}] ]
+    accounts = dynamic_accounts.map(&:first)
+    accounts.delete("noalloc")
+    accounts
+  end
+%>
+
 ---
 cluster: "delta"
 form:
@@ -13,8 +25,13 @@ form:
 attributes:
   bc_account:
     label: "Name of account"
-    widget: "text_field"
-    value: ""
+    widget: "select"
+    required: true
+    help: "Account selected must match job type (CPU or GPU)."
+    options:
+      <%- get_available_accounts().each do |account| %>
+      - ["<%= account %>", "<%= account %>"]
+      <%- end %>
 
   bc_reservation:
     label: "Name of reservation (leave empty if none)"
